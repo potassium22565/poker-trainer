@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showdown Trainer</title>
+<meta name="claude:search" content="A No-Limit Hold'em poker trainer. Play tournaments against fish, aggressive and GTO-style bots with coaching feedback, ask Claude follow-up questions about each decision, run shove-or-fold and pot odds drills, view range charts and track your leaks. Dark table layout.">
+<style>
+:root{--bg:#10151b;--panel:#19212a;--line:#2c3844;--tx:#e8edf2;--mut:#92a0ae;--felt:#14533c;--acc:#f0b944;--good:#58c98b;--bad:#ef6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif;padding:12px}
+main{max-width:1100px;margin:0 auto}h1{font-size:18px;margin:0 12px 0 0}h3{margin:0 0 8px;font-size:14px}
+header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button,select,input[type=number]{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.on,button.pri{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut)}
+#table{background:var(--felt);border-radius:28px;border:6px solid #3b2c1e;padding:12px;min-height:400px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;gap:10px;align-items:center}
+.seat{background:#0d1a17cc;border:2px solid transparent;border-radius:10px;padding:6px;text-align:center;min-width:0}
+.seat.turn{border-color:var(--acc)}.seat.fold{opacity:.45}.seat b{display:block;font-size:13px}.seat small{color:#b9c7c2;display:block;min-height:18px;font-size:11px}
+#mid{grid-column:1/4;grid-row:2;text-align:center}
+.card{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;width:38px;height:52px;margin:1px;border-radius:5px;background:#fff;color:#111;font-weight:700;font-size:17px;line-height:1}
+.card.r{color:#c62828}.card.d{color:#1565c0}.card.c{color:#2e7d32}.card.back{background:repeating-linear-gradient(45deg,#8b2f3c,#8b2f3c 4px,#a84350 4px,#a84350 8px)}
+#controls{margin-top:10px;min-height:96px}
+#log{max-height:180px;overflow:auto;font-size:12px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:6px 0;background:var(--line)}.bar i{display:block}
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;max-width:520px}.grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,2vw,11px);background:var(--line)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+input[type=range]{flex:1;min-width:120px}
+#ntab{position:fixed;right:0;top:45%;writing-mode:vertical-rl;border-radius:8px 0 0 8px;z-index:6}
+#notes{position:fixed;top:0;right:0;bottom:0;width:min(320px,90vw);background:var(--panel);border-left:1px solid var(--line);padding:12px;display:none;flex-direction:column;gap:8px;z-index:7}
+#notes.open{display:flex}#notes textarea{flex:1;width:100%;resize:none;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:10px}
+@media(min-width:1200px){body{padding-right:332px}#notes{display:flex}#ntab,#nclose{display:none}}
+.more summary{cursor:pointer;color:var(--acc);margin-top:8px}.more p{margin:8px 0}
+.work{border-top:1px solid var(--line);margin:10px 0}
+.msgs{max-height:320px;overflow:auto;margin:6px 0}.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 9px;border-radius:8px;margin:6px 0;background:var(--bg)}.msg.user{background:var(--line)}.cq{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:8px;resize:vertical;margin:6px 0}.sug button{font-size:12px;padding:5px 9px}#tablechat select{font-size:12px}
+[hidden]{display:none!important}.nochat .chatonly{display:none!important}
+</style></head><body><main>
+<header><h1>Showdown Trainer</h1><button data-tab="play" class="on">Play</button><button data-tab="drill">Drills</button><button data-tab="charts">Charts</button><button data-tab="stats">My stats</button><button data-tab="guide">How to win</button></header>
+<section id="play">
+ <div class="panel row">
+  <label>Opponents <select id="lineup"><option value="mixed">Mixed table</option><option value="fish">All fish</option><option value="lag">All aggressive</option><option value="gto">All GTO-style</option></select></label>
+  <label>Players <select id="count"><option value="6">6-handed</option><option value="2">Heads-up</option><option value="4">4-handed</option></select></label>
+  <label>Speed <select id="hpl"><option value="8">Standard (8 hands a level)</option><option value="4">Turbo (4)</option><option value="15">Deep (15)</option></select></label>
+  <label>Coach <select id="coach"><option value="after">Grade after I act</option><option value="before">Advise before I act</option><option value="off">Off (exam mode)</option></select></label>
+  <button class="pri" id="start">New tournament</button>
+ </div>
+ <div class="cols"><div><div id="table"><div id="mid">Choose your opponents and press New tournament.</div></div><div id="controls" class="panel"></div></div>
+ <div><div class="panel"><h3>Coach</h3><div id="advice" class="mut">Feedback appears here.</div></div><div class="panel chatonly"><h3>Ask the coach</h3><div id="tablechat"></div></div><div class="panel"><h3>Hand history</h3><div id="log"></div></div></div></div>
+</section>
+<section id="drill" hidden></section><section id="charts" hidden></section><section id="stats" hidden></section>
+<section id="guide" hidden><div class="panel" style="max-width:720px">
+<h3>Against each opponent</h3><p><b>Fish:</b> value bet bigger and thinner. Rarely bluff. Believe their raises.</p><p><b>Aggressive:</b> call down more with good pairs, let them bet your strong hands for you, and 4-bet or shove over their light re-raises.</p><p><b>GTO-style:</b> play position, keep bluffs and value balanced, and don't invent fancy plays.</p>
+<h3>Tournament basics</h3><p>Deep (30bb+): open wider in late position, fold weak offsuit hands early. Middle (15–30bb): avoid bloating pots with hands you can't stack off. Short (15bb and under): mostly shove or fold; drill this until it is automatic. Near the money or a seat cutoff, chips you lose matter more than chips you win, so call all-ins tighter than the chip-only charts say.</p>
+<h3>A weekly routine</h3><p>10 minutes of push/fold drill, 2 tournaments with "Grade after I act", 1 in exam mode, then fix the top leak on My stats.</p>
+<h3>What this trainer is and isn't</h3><p>Heads-up shove and call ranges at 15bb and under are a computed equilibrium (chips only, no ante, equities estimated by simulation). Everything else labelled GTO-style is a hand-built approximation of balanced play, not solver output. Treat its grades as a sparring partner's opinion, especially after the flop. Bots see only their own cards and the public actions. There is no ante, and no prize-pool (ICM) adjustment.</p></div></section>
+</main>
+<button id="ntab" aria-controls="notes">Notes</button>
+<aside id="notes"><div class="row"><h3 style="margin:0;flex:1">My notes</h3><button id="ncopy">Copy</button><button id="nclose">Close</button></div>
+<textarea id="ntext" aria-label="My notes" placeholder="Reads on opponents, hands to review, mistakes to fix..."></textarea>
+<div id="nstatus" class="mut">Saved in this browser only.</div></aside><script>
+/*DATA*/
+/*ENGINE*/
+/*UI*/
+</script></body></html>
