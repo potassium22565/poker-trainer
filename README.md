@@ -1,11 +1,11 @@
 # Poker Trainer
 
-A No-Limit Hold'em tournament trainer that runs entirely in the browser. It was built to practise for student poker tournaments. It uses no real money.
+A No-Limit Hold'em tournament trainer that runs entirely in the browser. It was built to practise for student poker tournaments. It is not affiliated with Susquehanna or any tournament organiser, and it uses no real money.
 
 ## Features
 
 - Tournaments with rising blinds, heads-up, 4-handed or 6-handed
-- Three opponent styles: fish, aggressive and GTO-style
+- Eight player types: GTO-style, tight aggressive, loose aggressive, tight passive, loose passive, nit, maniac and fish/whale
 - A coach that shows suggested actions, equity, pot odds and a written explanation
 - Drills: shove or fold, calling shoves, opening ranges, pot odds, equity and hand ranking
 - Range charts, personal stats and a notes panel
@@ -40,6 +40,7 @@ The chat needs claude.ai, so it is hidden on GitHub Pages and when you open the 
 | Path | What it is |
 |---|---|
 | `index.html` | The built app (this is what gets served) |
+| `src/types.js` | Player type names and descriptions |
 | `src/engine.js` | Cards, hand evaluation, game rules and bot strategy |
 | `src/explain.js`, `src/ranges.js` | Coach explanations and range drills |
 | `src/ui.js`, `src/chat.js`, `src/page.html` | Interface |
