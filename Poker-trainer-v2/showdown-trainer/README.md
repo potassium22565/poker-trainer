@@ -1,4 +1,4 @@
-# Showdown Trainer
+# Poker Trainer
 
 A No-Limit Hold'em tournament trainer that runs entirely in the browser. It was built to practise for student poker tournaments. It is not affiliated with Susquehanna or any tournament organiser, and it uses no real money.
 
